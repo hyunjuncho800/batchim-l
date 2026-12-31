@@ -6,6 +6,9 @@
 <title>받침 ㄹ 발음 확인 | 발음픽</title>
 <meta name="robots" content="noindex">
 <link rel="icon" href="media/logo-parrot.png">
+<link rel="apple-touch-icon" href="media/icon.png">
+<link rel="manifest" href="app.webmanifest">
+<meta name="theme-color" content="#00301d">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
 @font-face { font-family: Paperlogy; src: url(media/Paperlogy-8ExtraBold.ttf); font-weight: 800; }
@@ -15,7 +18,7 @@ html, body { height: 100%; }
 body { background: var(--night); color: #fff; font: 500 17px/1.5 "Pretendard Variable", Pretendard, system-ui, sans-serif; word-break: keep-all; }
 main { max-width: 520px; min-height: 100%; margin: 0 auto; padding: 18px 20px calc(28px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; }
 header { display: flex; justify-content: space-between; align-items: center; min-height: 40px; }
-header img { height: 24px; background: #fff; border-radius: 8px; padding: 4px 8px; box-sizing: content-box; }
+header button { width: auto; min-height: 44px; padding: 0; background: none; } header img { display: block; height: 24px; background: #fff; border-radius: 8px; padding: 4px 8px; box-sizing: content-box; }
 section { display: none; flex: 1; flex-direction: column; }
 section.on { display: flex; }
 [lang=vi] { display: block; color: var(--pale); font-weight: 500; }
@@ -48,18 +51,33 @@ button:focus-visible, a:focus-visible { outline: 3px solid #fff; outline-offset:
 .ends { display: flex; justify-content: space-between; font-size: 15px; font-weight: 700; margin-bottom: 14px; } .ends [lang=vi] { font-size: 14px; font-weight: 500; } .ends span:last-child { text-align: right; }
 .list { list-style: none; padding: 0; margin: 18px 0; display: grid; gap: 8px; } .list li { display: flex; align-items: center; justify-content: space-between; gap: 12px; background: rgba(255,255,255,.09); border-radius: 16px; padding: 12px 18px; }
 .list .w { font: 800 26px Paperlogy, sans-serif; } .list .r { text-align: right; font-weight: 700; } .list .r [lang=vi] { font-size: 14px; } .l-t { color: var(--l); } .n-t { color: #ffb469; }
+/* 4단계: 훈련 방법 고르기 */
+.way { padding: 0; min-height: 0; overflow: hidden; border-radius: 24px; background: #fff; color: var(--ink); text-align: left; font-weight: 500; position: relative; }
+.way img, .wide { display: block; width: 100%; aspect-ratio: 16/9; object-fit: cover; } .wide { width: calc(100% + 40px); margin: 14px -20px 20px; aspect-ratio: 2/1; }
+.way .in { display: block; padding: 14px 20px 18px; } .way .t { display: block; font: 800 24px/1.3 Paperlogy, sans-serif; } .way [lang=vi] { color: #3d6650; font-size: 15px; }
+.way .pick { position: absolute; top: 12px; left: 12px; background: var(--l); border-radius: 12px; padding: 6px 12px; font-weight: 700; font-size: 15px; } .way .pick [lang=vi] { display: inline; margin-left: 6px; }
+.week { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; list-style: none; padding: 0; margin: 22px 0 6px; } .week li { aspect-ratio: 1; border-radius: 50%; display: grid; place-items: center; font: 800 20px Paperlogy, sans-serif; background: rgba(255,255,255,.12); color: #cfe5d6; }
+.week .ok { background: var(--l); color: var(--ink); } .week .now { background: none; box-shadow: inset 0 0 0 3px var(--l); color: #fff; }
+ol.steps { padding: 0; list-style: none; counter-reset: s; display: grid; gap: 8px; margin: 20px 0; } ol.steps li { counter-increment: s; display: grid; grid-template-columns: 34px 1fr; background: rgba(255,255,255,.09); border-radius: 16px; padding: 12px 16px; } ol.steps li::before { content: counter(s); font: 800 22px/1.3 Paperlogy, sans-serif; color: var(--l); }
+ol.steps [lang=vi] { font-size: 15px; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 26px; } .two button { font: 800 clamp(30px, 10vw, 44px)/1.2 Paperlogy, sans-serif; background: #fff; color: var(--ink); min-height: 120px; padding: 8px; } .two .yes { background: var(--l); } .two .no { background: var(--n); } .two button:disabled { cursor: default; } .two button:disabled:not(.yes, .no) { opacity: .45; }
+.ring { width: min(280px, 72vw); aspect-ratio: 1; margin: 22px auto 14px; border-radius: 50%; padding: 14px; background: conic-gradient(var(--l) calc(var(--p, 0) * 1turn), rgba(255,255,255,.15) 0); } .ring video { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; display: block; }
+.big { font: 800 56px/1.1 Paperlogy, sans-serif; text-align: center; } .mid { text-align: center; min-height: 80px; }
+.k [lang=vi] { font: 500 16px/1.5 "Pretendard Variable", Pretendard, system-ui, sans-serif; margin-top: 2px; }
+.memo { white-space: pre-line; background: rgba(255,255,255,.09); border-radius: 16px; padding: 14px 18px; margin: 14px 0; user-select: text; }
 @media (prefers-reduced-motion: reduce) { .scale i { transition: none; } .mic { box-shadow: none; } }
 </style>
 </head>
 <body>
 <main>
-  <header><img src="media/logo-word.png" alt="발음픽"><div class="dots" id="dots" aria-hidden="true"></div></header>
+  <header><button id="home" aria-label="발음픽 첫 화면으로"><img src="media/logo-word.png" alt=""></button><div class="dots" id="dots" aria-hidden="true"></div></header>
 
   <section id="intro" class="on">
     <video id="lecture" src="media/lecture.mp4" poster="media/lecture.jpg" controls playsinline preload="none" aria-label="받침 ㄹ 강의 영상, 2분 14초, 한국어와 베트남어 자막"></video>
     <h1>내 받침 ㄹ, 한국 사람에게 통할까요?</h1>
     <p>2분 강의를 먼저 보고 낱말 네 개를 따라 말해 보세요. 끝소리가 ㄹ로 들리는지 바로 알려 드려요.<span lang="vi">Xem bài giảng 2 phút trước, rồi nói theo 4 từ. Bạn sẽ biết ngay âm cuối có nghe thành ㄹ không.</span></p>
     <div class="push stack">
+      <button class="main" id="resume" hidden></button>
       <button class="main" id="start">시작하기<span lang="vi">Bắt đầu</span></button>
       <p class="note">조용한 곳에서 해 주세요. 목소리는 이 기기 안에서만 확인하고, 어디에도 보내거나 저장하지 않아요.<span lang="vi">Hãy làm ở nơi yên tĩnh. Giọng nói chỉ được xử lý trên máy này, không gửi đi và không lưu lại.</span></p>
     </div>
@@ -81,12 +99,69 @@ button:focus-visible, a:focus-visible { outline: 3px solid #fff; outline-offset:
     <div class="push stack" id="next"></div>
     <p class="note" style="margin-top:16px;font-size:13px">판정 AI: OpenAI Whisper tiny(MIT)를 Zeroth-Korean 음성(CC BY 4.0)으로 학습</p>
   </section>
+
+  <section id="ways">
+    <h1 style="margin-top:16px">어떻게 훈련할까요?</h1>
+    <p id="wayS" style="margin:8px 0 18px"></p>
+    <div class="stack">
+      <button class="way" id="wayApp"><img src="media/way-app.jpg" alt=""><span class="in"><span class="t">앱으로 혼자 훈련</span>하루 5분, 7일. 듣고, 길게 내고, 말하면 AI가 바로 알려 줘요. 무료예요.<span lang="vi">Tự luyện bằng ứng dụng: 5 phút mỗi ngày, 7 ngày. AI phản hồi ngay. Miễn phí.</span></span></button>
+      <button class="way" id="wayCoach"><img src="media/way-coach.jpg" alt=""><span class="in"><span class="t">코치와 함께 훈련</span>화상 수업에서 코치가 입 모양과 소리를 직접 보고 고쳐 줘요. 첫 상담은 무료예요.<span lang="vi">Luyện với huấn luyện viên: học online, được sửa khẩu hình và âm trực tiếp. Tư vấn đầu tiên miễn phí.</span></span></button>
+    </div>
+    <p class="note" style="margin-top:16px">나중에 언제든지 바꿀 수 있어요.<span lang="vi">Bạn có thể đổi bất cứ lúc nào.</span></p>
+  </section>
+
+  <section id="plan">
+    <h1 style="margin-top:16px">하루 5분, 7일 훈련</h1>
+    <p id="planS" style="margin-top:8px"></p>
+    <ul class="week" id="week"></ul>
+    <ol class="steps">
+      <li><span>듣고 구별하기 8문제<span lang="vi">Nghe và phân biệt: 8 câu</span></span></li>
+      <li><span>“을—” 길게 소리 내기 3번<span lang="vi">Kéo dài “을—”: 3 lần</span></span></li>
+      <li><span>낱말 5개, 짧은 말 3개 말하기<span lang="vi">Nói 5 từ và 3 cụm từ ngắn</span></span></li>
+    </ol>
+    <div class="push stack" id="planB"></div>
+  </section>
+
+  <section id="ear">
+    <h2 class="k" style="margin-top:20px">어떤 소리예요?<span lang="vi">Bạn nghe thấy từ nào?</span></h2>
+    <button class="sub hear" id="earPlay">다시 듣기<span lang="vi">Nghe lại</span></button>
+    <div class="two" id="earA"></div>
+    <p class="mid" id="earS" aria-live="polite" style="margin-top:20px"></p>
+    <div class="push"><button class="main" id="earN" hidden>다음<span lang="vi">Tiếp theo</span></button></div>
+  </section>
+
+  <section id="hold">
+    <div class="ring" id="ring"><video src="media/l.mp4" autoplay muted loop playsinline aria-label="혀끝을 윗잇몸에 붙이고 양옆으로 소리를 내는 입 모양"></video></div>
+    <p class="big">을—</p>
+    <p class="mid" id="holdS" aria-live="polite" style="margin-top:12px"></p>
+    <div class="push stack" id="holdB"></div>
+  </section>
+
+  <section id="day">
+    <h1 id="dayT" style="margin-top:20px"></h1>
+    <p id="dayS" style="margin-top:8px"></p>
+    <ul class="list" id="dayL"></ul>
+    <div class="push stack" id="dayB"></div>
+  </section>
+
+  <section id="coach">
+    <img class="wide" src="media/way-coach.jpg" alt="화상 수업으로 코치에게 입 모양을 배우는 린">
+    <h1>코치와 함께 훈련</h1>
+    <ol class="steps">
+      <li><span>무료 상담을 신청해요. 온라인으로 40분 정도 이야기해요.<span lang="vi">Đăng ký tư vấn miễn phí, khoảng 40 phút, online.</span></span></li>
+      <li><span>상담할 때 아래 결과를 코치에게 보여 주세요.<span lang="vi">Khi tư vấn, hãy cho huấn luyện viên xem kết quả dưới đây.</span></span></li>
+      <li><span>Zoom이나 Google Meet으로 수업해요. 코치가 그 자리에서 고쳐 줘요.<span lang="vi">Học qua Zoom hoặc Google Meet. Huấn luyện viên sửa ngay cho bạn.</span></span></li>
+    </ol>
+    <h2 class="k">코치에게 보여 줄 내 결과<span lang="vi">Kết quả của bạn</span></h2>
+    <p class="memo" id="memo"></p>
+    <div class="push stack" id="coachB"></div>
+  </section>
 </main>
 <script src="judge.js"></script>
 <script>
 const $ = (id) => document.getElementById(id), vi = (s) => `<span lang="vi">${s}</span>`;
 // cut: 그 글자에서 받침 ㄹ이 시작되는 높이
-const WORDS = [
+const CHECK = [
   {ko: "선물", vi: "món quà", snd: "seonmul", cut: "55%"}, {ko: "겨울", vi: "mùa đông", snd: "gyeoul", cut: "55%"},
   {ko: "서울", vi: "Seoul", snd: "seoul", cut: "55%"}, {ko: "지하철", vi: "tàu điện ngầm", snd: "jihacheol", cut: "52%"},
 ];
@@ -97,7 +172,7 @@ const TELL = {
   unsure: {t: "아직 잘 모르겠어요", tv: "Chưa nghe rõ", b: "ㄹ인지 아닌지 애매하게 들렸어요. 끝소리를 조금 더 길게 말해 보세요.", bv: "Âm cuối chưa rõ. Hãy kéo dài âm cuối thêm một chút."},
   quiet: {t: "소리가 작아요", tv: "Âm quá nhỏ", b: "휴대폰을 조금 더 가까이 두고 다시 말해 주세요.", bv: "Hãy để điện thoại gần hơn và nói lại."},
 };
-let model, ctx, stream, i = 0, busy = false, stop = null, tries = [];
+let WORDS = CHECK, done = finish, model, ctx, stream, i = 0, busy = false, stop = null, tries = [];
 const player = new Audio();
 const ready = fetch("model.bin").then((r) => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then((b) => (model = BatchimL.load(b)));
 
@@ -108,6 +183,8 @@ const say = (ko, v) => $("say").innerHTML = ko + vi(v);
 
 function word() {
   const w = WORDS[i], c = w.ko.at(-1);
+  // 짧은 말은 한 줄에 들어가게 글자를 줄인다
+  $("word").style.fontSize = w.ko.length > 3 ? `min(96px, calc(min(100vw - 40px, 480px) / ${w.ko.length}))` : "";
   $("word").innerHTML = `${w.ko.slice(0, -1)}<b data-ch="${c}" style="--cut:${w.cut}">${c}</b>`;
   $("mean").textContent = w.vi; $("result").className = ""; $("result").innerHTML = "";
   say("버튼을 누르고 말해 주세요", "Nhấn nút rồi nói"); $("mic").disabled = false; dots(); show("test");
@@ -139,10 +216,10 @@ function result(r) {
   const nose = r.p ? 100 * r.p[0] / (r.p[0] + r.p[1]) : 0;
   $("result").innerHTML = `<div class="card"><h2>${T.t}${vi(T.tv)}</h2>${T.v ? `<video src="media/${T.v}.mp4" autoplay muted loop playsinline></video>` : ""}<div class="in">
     ${r.kind === "l" || r.kind === "n" ? `<div class="scale"><i style="left:50%"></i></div><div class="ends"><span>코로 ㄴ${vi("ra mũi")}</span><span>혀 옆으로 ㄹ${vi("hai bên lưỡi")}</span></div>` : ""}
-    <p>${T.b}${vi(T.bv)}</p></div></div><div class="stack" style="margin-top:14px">${r.p ? `<button class="${r.kind === "unsure" ? "sub" : "main"}" id="go">${i < WORDS.length - 1 ? "다음 낱말" + vi("Từ tiếp theo") : "결과 보기" + vi("Xem kết quả")}</button>` : ""}</div>`;
+    <p>${T.b}${vi(T.bv)}</p></div></div><div class="stack" style="margin-top:14px">${r.p ? `<button class="${r.kind === "unsure" ? "sub" : "main"}" id="go">${i < WORDS.length - 1 ? "다음" + vi("Tiếp theo") : "결과 보기" + vi("Xem kết quả")}</button>` : ""}</div>`;
   $("result").className = "on"; say(r.kind === "l" ? "한 번 더 해도 좋아요" : "버튼을 누르고 다시 말해 보세요", r.kind === "l" ? "Bạn có thể nói lại" : "Nhấn nút và nói lại");
   const mark = document.querySelector(".scale i"); if (mark) requestAnimationFrame(() => requestAnimationFrame(() => (mark.style.left = Math.min(95, Math.max(5, nose)) + "%")));
-  if ($("go")) $("go").onclick = () => { if (++i < WORDS.length) word(); else finish(); };
+  if ($("go")) $("go").onclick = () => { if (++i < WORDS.length) word(); else done(); };
   dots(); $("result").scrollIntoView({behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "nearest"});
 }
 function finish() {
@@ -152,22 +229,22 @@ function finish() {
   $("list").innerHTML = WORDS.map((w, k) => `<li><span class="w">${w.ko}</span><span class="r ${L[k] === "l" ? "l-t" : "n-t"}">${TELL[L[k]].t}${vi(TELL[L[k]].tv)}</span></li>`).join("");
   // 5단계(처음과 지금 비교)에서 쓸 기록: 날짜와 낱말별 첫 번째·마지막 판정만 이 기기에 남긴다
   try { const h = JSON.parse(localStorage.getItem("batchim-l") || "[]"); h.push({at: new Date().toISOString(), first: tries.map((t) => t[0]), last: L}); localStorage.setItem("batchim-l", JSON.stringify(h)); } catch {}
-  $("next").innerHTML = `<button class="main" id="again">처음부터 다시 하기${vi("Làm lại từ đầu")}</button><a class="btn sub" href="https://bareumpick.kr/#apply">코치에게 배우기${vi("Học với huấn luyện viên")}</a>`;
-  $("again").onclick = () => { i = 0; tries = []; word(); };
+  $("next").innerHTML = `<button class="main" id="toWays">훈련 방법 고르기${vi("Chọn cách luyện tập")}</button><button class="sub" id="again">다시 평가하기${vi("Kiểm tra lại")}</button>`;
+  $("toWays").onclick = ways; $("again").onclick = () => begin(CHECK, finish);
   i = -1; dots(); show("end");
 }
-$("start").onclick = async () => {
-  $("start").disabled = true; $("lecture").pause();
+const begin = (list, end) => { WORDS = list; done = end; i = 0; tries = []; word(); };
+async function openMic() {
   try {
     await ready; ctx ??= new (window.AudioContext || webkitAudioContext)(); await ctx.resume();
     // 소리를 바꾸는 잡음 제거·자동 음량은 끈다. 끝소리가 지워질 수 있다
-    stream = await navigator.mediaDevices.getUserMedia({audio: {echoCancellation: false, noiseSuppression: false, autoGainControl: false}});
-    i = 0; tries = []; word();
+    if (!stream?.active) stream = await navigator.mediaDevices.getUserMedia({audio: {echoCancellation: false, noiseSuppression: false, autoGainControl: false}});
+    return true;
   } catch (e) {
-    alert(model ? "마이크를 쓸 수 있게 허용해 주세요.\nHãy cho phép dùng micro." : "화면을 새로 고쳐 주세요.\nHãy tải lại trang.");
+    alert(model ? "마이크를 쓸 수 있게 허용해 주세요.\nHãy cho phép dùng micro." : "화면을 새로 고쳐 주세요.\nHãy tải lại trang."); return false;
   }
-  $("start").disabled = false;
-};
+}
+$("start").onclick = async () => { $("start").disabled = true; $("lecture").pause(); if (await openMic()) begin(CHECK, finish); $("start").disabled = false; };
 $("hear").onclick = () => { if (busy) return; player.src = `media/${WORDS[i].snd}.mp3`; player.play(); };
 $("mic").onclick = async () => {
   if (busy) { stop?.(); return; }
@@ -177,5 +254,6 @@ $("mic").onclick = async () => {
   $("mic").classList.remove("rec"); busy = false;
 };
 </script>
+<script src="practice.js"></script>
 </body>
 </html>
