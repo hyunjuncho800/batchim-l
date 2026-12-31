@@ -175,7 +175,8 @@ ol.steps [lang=vi] { font-size: 15px; }
     <div class="push stack" id="coachB"></div>
   </section>
 </main>
-<script src="judge.js"></script>
+<!-- 파일을 고치면 ?v= 숫자를 올린다: 옛 파일과 새 화면이 섞이지 않게 -->
+<script src="judge.js?v=5"></script>
 <script>
 const $ = (id) => document.getElementById(id), vi = (s) => `<span lang="vi">${s}</span>`;
 // cut: 그 글자에서 받침 ㄹ이 시작되는 높이
@@ -274,6 +275,6 @@ $("mic").onclick = async () => {
   $("mic").classList.remove("rec"); busy = false;
 };
 </script>
-<script src="practice.js"></script>
+<script src="practice.js?v=5"></script>
 </body>
 </html>
