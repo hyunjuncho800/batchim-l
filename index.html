@@ -28,7 +28,7 @@ button:focus-visible, a:focus-visible { outline: 3px solid #fff; outline-offset:
 .main [lang=vi], .sub [lang=vi] { font-size: 15px; }
 .stack { display: grid; gap: 12px; }
 .push { margin-top: auto; padding-top: 24px; }
-#intro .photo { margin: 14px -20px 22px; height: 240px; background: url(media/linh.jpg) 68% 25% / cover; }
+#lecture { display: block; width: calc(100% + 40px); margin: 14px -20px 22px; aspect-ratio: 16/9; background: #143a26; }
 #intro p { margin-top: 12px; }
 .note { font-size: 15px; color: #cfe5d6; } .note [lang=vi] { color: inherit; }
 .dots { display: flex; gap: 7px; } .dots i { width: 26px; height: 7px; border-radius: 4px; background: rgba(255,255,255,.2); } .dots i.now { background: #fff; } .dots i.l { background: var(--l); } .dots i.x { background: var(--n); }
@@ -56,9 +56,9 @@ button:focus-visible, a:focus-visible { outline: 3px solid #fff; outline-offset:
   <header><img src="media/logo-word.png" alt="발음픽"><div class="dots" id="dots" aria-hidden="true"></div></header>
 
   <section id="intro" class="on">
-    <div class="photo" role="img" aria-label="기차 안에서 서울행 표를 든 린"></div>
+    <video id="lecture" src="media/lecture.mp4" poster="media/lecture.jpg" controls playsinline preload="none" aria-label="받침 ㄹ 강의 영상, 2분 14초, 한국어와 베트남어 자막"></video>
     <h1>내 받침 ㄹ, 한국 사람에게 통할까요?</h1>
-    <p>낱말 네 개를 따라 말하면, 끝소리가 ㄹ로 들리는지 바로 알려 드려요.<span lang="vi">Nói theo 4 từ. Bạn sẽ biết ngay âm cuối có nghe thành ㄹ không.</span></p>
+    <p>2분 강의를 먼저 보고 낱말 네 개를 따라 말해 보세요. 끝소리가 ㄹ로 들리는지 바로 알려 드려요.<span lang="vi">Xem bài giảng 2 phút trước, rồi nói theo 4 từ. Bạn sẽ biết ngay âm cuối có nghe thành ㄹ không.</span></p>
     <div class="push stack">
       <button class="main" id="start">시작하기<span lang="vi">Bắt đầu</span></button>
       <p class="note">조용한 곳에서 해 주세요. 목소리는 이 기기 안에서만 확인하고, 어디에도 보내거나 저장하지 않아요.<span lang="vi">Hãy làm ở nơi yên tĩnh. Giọng nói chỉ được xử lý trên máy này, không gửi đi và không lưu lại.</span></p>
@@ -157,7 +157,7 @@ function finish() {
   i = -1; dots(); show("end");
 }
 $("start").onclick = async () => {
-  $("start").disabled = true;
+  $("start").disabled = true; $("lecture").pause();
   try {
     await ready; ctx ??= new (window.AudioContext || webkitAudioContext)(); await ctx.resume();
     // 소리를 바꾸는 잡음 제거·자동 음량은 끈다. 끝소리가 지워질 수 있다
