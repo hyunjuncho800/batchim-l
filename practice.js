@@ -1,4 +1,4 @@
-// 4단계: 훈련 방법 고르기(앱 / 코치)와 앱 훈련. 녹음·판정·말하기 화면은 index.html 의 것을 그대로 쓴다.
+// 4단계: 훈련 방법 고르기(앱 / 코치)와 앱 훈련. 5단계: 처음과 지금 비교. 녹음·판정·말하기 화면은 index.html 의 것을 그대로 쓴다.
 // 기록은 이 기기에만 남는다: localStorage "batchim-l-train" = [{d: 날짜, ear: 듣기 맞은 수, say: 말하기 ㄹ 수}] (하루 한 줄, 5단계 비교에 쓴다)
 // 여덟 목소리로 시험해 바른 ㄹ을 한 번도 틀렸다고 하지 않은 말만 쓴다(train/pick.py). 받침 앞이 ㅣ·ㅔ 인 말(호텔·토요일)은 판정기가 자주 놓치니 넣지 말 것
 const SAY = [
@@ -11,7 +11,8 @@ const PHRASE = [
 ];
 const DAYS = 7, TRAIN = "batchim-l-train";
 const read = (k) => { try { return JSON.parse(localStorage.getItem(k)) || []; } catch { return []; } };
-const today = () => new Date().toLocaleDateString("sv");   // 2026-12-31 꼴, 이 기기의 날짜
+const date = (t) => new Date(t).toLocaleDateString("sv"), today = () => date(Date.now());   // 2026-12-31 꼴, 이 기기의 날짜
+const hits = (e) => e.last.filter((k) => k === "l").length;
 const mix = (a) => { a = [...a]; for (let k = a.length - 1; k > 0; k--) { const j = Math.floor(Math.random() * (k + 1)); [a[k], a[j]] = [a[j], a[k]]; } return a; };
 const turn = (list, from, n) => Array.from({length: n}, (_, k) => list[(from + k) % list.length]).map(([id, ko, v, cut]) => ({ko, vi: v, snd: "say/" + id, cut: cut + "%"}));
 const btn = (cls, id, ko, v) => `<button class="${cls}" id="${id}">${ko}${vi(v)}</button>`;
@@ -20,7 +21,7 @@ let score = {}, leave = null;   // leave: 화면을 떠날 때 멈출 일
 
 // ── 방법 고르기: 네 낱말 가운데 절반 이상 ㄹ이면 앱, 아니면 코치를 추천한다
 function ways() {
-  const e = read("batchim-l").at(-1), ok = e ? e.last.filter((k) => k === "l").length : -1, app = ok >= 2;
+  const e = read("batchim-l").at(-1), ok = e ? hits(e) : -1, app = ok >= 2;
   $("wayS").innerHTML = ok < 0 ? "" : app ? `벌써 ${ok}개가 ㄹ로 들려요. 입이 방법을 알고 있으니 매일 반복하면 돼요.${vi(`${ok} từ đã nghe rõ ㄹ. Bạn chỉ cần luyện lặp lại mỗi ngày.`)}`
     : `아직 혀 모양을 잡는 단계예요. 처음에는 코치가 직접 봐 주면 더 쉬워요.${vi("Bạn đang ở bước tập vị trí lưỡi. Lúc đầu, có huấn luyện viên xem trực tiếp sẽ dễ hơn.")}`;
   document.querySelectorAll(".pick").forEach((p) => p.remove());
@@ -32,13 +33,15 @@ $("wayApp").onclick = plan; $("wayCoach").onclick = coach;
 
 // ── 앱 훈련 첫 화면
 function plan() {
-  const T = read(TRAIN), n = T.length, did = T.at(-1)?.d === today();
-  $("planS").innerHTML = n >= DAYS ? `7일을 다 채웠어요! 이제 다시 평가해서 처음과 비교해 보세요.${vi("Bạn đã hoàn thành 7 ngày! Hãy kiểm tra lại để so sánh với lần đầu.")}`
+  const T = read(TRAIN), E = read("batchim-l"), n = T.length, did = T.at(-1)?.d === today(), full = n >= DAYS, cmp = E.length > 1, done7 = full && cmp && date(E.at(-1).at) >= T[DAYS - 1].d;
+  $("planS").innerHTML = done7 ? `7일을 채우고 다시 평가했어요. 처음과 얼마나 달라졌는지 보세요.${vi("Bạn đã xong 7 ngày và kiểm tra lại. Hãy xem mình đã thay đổi thế nào.")}`
+    : full ? `7일을 다 채웠어요! 이제 다시 평가해서 처음과 비교해 보세요.${vi("Bạn đã hoàn thành 7 ngày! Hãy kiểm tra lại để so sánh với lần đầu.")}`
     : did ? `오늘 훈련은 끝났어요. 내일 ${n + 1}일째를 이어 가요.${vi(`Hôm nay đã xong. Ngày mai tiếp tục ngày ${n + 1}.`)}`
     : `오늘은 ${n + 1}일째예요.${vi(`Hôm nay là ngày thứ ${n + 1}.`)}`;
   $("week").innerHTML = Array.from({length: DAYS}, (_, k) => `<li class="${k < n ? "ok" : k === n && !did ? "now" : ""}" aria-label="${k + 1}일째${k < n ? " 끝" : ""}">${k + 1}</li>`).join("");
-  $("planB").innerHTML = (n >= DAYS ? btn("main", "re", "다시 평가하기", "Kiểm tra lại") : "") + btn(n >= DAYS || did ? "sub" : "main", "go1", did ? "오늘 한 번 더 하기" : "오늘 훈련 시작하기", did ? "Luyện thêm lần nữa" : "Bắt đầu luyện hôm nay") + btn("sub", "chg", "훈련 방법 바꾸기", "Đổi cách luyện");
-  if ($("re")) $("re").onclick = () => $("start").click();
+  $("planB").innerHTML = (done7 ? btn("main", "cmp", "처음과 비교하기", "So sánh với lần đầu") : full ? btn("main", "re", "다시 평가하기", "Kiểm tra lại") : "") + btn(full || did ? "sub" : "main", "go1", did ? "오늘 한 번 더 하기" : "오늘 훈련 시작하기", did ? "Luyện thêm lần nữa" : "Bắt đầu luyện hôm nay")
+    + (cmp && !done7 ? btn("sub", "cmp", "처음과 비교하기", "So sánh với lần đầu") : "") + btn("sub", "chg", "훈련 방법 바꾸기", "Đổi cách luyện");
+  if ($("re")) $("re").onclick = () => $("start").click(); if ($("cmp")) $("cmp").onclick = compare;
   $("go1").onclick = listen; $("chg").onclick = ways; $("dots").innerHTML = ""; show("plan");
 }
 
@@ -110,15 +113,66 @@ function day() {
 
 // ── 코치 훈련: 신청 폼에는 글 쓰는 칸이 없어서, 결과는 상담할 때 직접 보여 주거나 보낸다
 function coach() {
-  const e = read("batchim-l").at(-1), T = read(TRAIN), t = T.at(-1);
-  const text = e && [`받침 ㄹ 발음 확인 (${new Date(e.at).toLocaleDateString("sv")})`, ...CHECK.map((w, k) => `${w.ko}: ${TELL[e.last[k]].t}`), t && `앱 훈련 ${T.length}일 (마지막 날 듣기 ${t.ear}/8, 말하기 ${t.say}/8)`].filter(Boolean).join("\n");
+  const text = summary();
   $("memo").innerHTML = text || `아직 결과가 없어요. 먼저 1분 평가를 해 보세요.${vi("Chưa có kết quả. Hãy làm bài kiểm tra 1 phút trước.")}`;
-  $("coachB").innerHTML = `<a class="btn main" href="https://bareumpick.kr/#apply" target="_blank" rel="noopener">무료 상담 신청하기${vi("Đăng ký tư vấn miễn phí")}</a>` + (text ? btn("sub", "send", navigator.share ? "결과 보내기" : "결과 복사하기", navigator.share ? "Gửi kết quả" : "Sao chép kết quả") : btn("sub", "chk", "평가하기", "Làm bài kiểm tra")) + btn("sub", "chg2", "앱으로 혼자 훈련하기", "Tự luyện bằng ứng dụng");
+  $("coachB").innerHTML = `<a class="btn main" href="https://bareumpick.kr/#apply" target="_blank" rel="noopener">무료 상담 신청하기${vi("Đăng ký tư vấn miễn phí")}</a>` + (text ? sendBtn() : btn("sub", "chk", "평가하기", "Làm bài kiểm tra")) + btn("sub", "chg2", "앱으로 혼자 훈련하기", "Tự luyện bằng ứng dụng");
   if ($("chk")) $("chk").onclick = () => $("start").click();
-  if ($("send")) $("send").onclick = async () => {
-    try { if (navigator.share) await navigator.share({text}); else { await navigator.clipboard.writeText(text); $("send").innerHTML = "복사했어요" + vi("Đã sao chép"); } } catch {}
-  };
+  if ($("send")) $("send").onclick = send;
   $("chg2").onclick = plan; $("dots").innerHTML = ""; show("coach");
+}
+
+// ── 코치나 친구에게 보내는 글
+function summary() {
+  const E = read("batchim-l"), T = read(TRAIN), a = E[0], b = E.at(-1), t = T.at(-1), two = E.length > 1, say = (k) => TELL[k].t.replace("!", "");
+  return b && [two ? `받침 ㄹ 발음 비교\n처음(${date(a.at)}) 4개 중 ${hits(a)}개 → 지금(${date(b.at)}) 4개 중 ${hits(b)}개` : `받침 ㄹ 발음 확인 (${date(b.at)})`,
+    ...CHECK.map((w, k) => `${w.ko}: ${two ? say(a.last[k]) + " → " : ""}${say(b.last[k])}`), t && `앱 훈련 ${T.length}일 (마지막 날 듣기 ${t.ear}/8, 말하기 ${t.say}/8)`].filter(Boolean).join("\n");
+}
+const sendBtn = () => navigator.share ? btn("sub", "send", "결과 보내기", "Gửi kết quả") : btn("sub", "send", "결과 복사하기", "Sao chép kết quả");
+async function send(e) {
+  const b = e.currentTarget, text = summary();
+  try { if (navigator.share) await navigator.share({text}); else { await navigator.clipboard.writeText(text); b.innerHTML = "복사했어요" + vi("Đã sao chép"); } } catch {}
+}
+
+// ── 5단계: 처음과 지금 비교
+// 목소리는 이 기기의 브라우저 저장소(Cache)에 처음·지금 두 벌만 둔다. 말한 부분만 잘라 소리 크기를 맞춘 16kHz WAV
+const BOX = "batchim-l-voice"; let kept = Promise.resolve();
+function wav(x) {
+  const s = BatchimL.speech(x), y = x.subarray(Math.max(0, s.start * 160 - 2400), s.end * 160 + 3200), v = new DataView(new ArrayBuffer(44 + y.length * 2)); let m = 1e-4; for (const q of y) m = Math.max(m, Math.abs(q));
+  const str = (o, t) => [...t].forEach((c, k) => v.setUint8(o + k, c.charCodeAt(0)));
+  str(0, "RIFF"); v.setUint32(4, 36 + y.length * 2, true); str(8, "WAVEfmt "); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, 16000, true); v.setUint32(28, 32000, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); str(36, "data"); v.setUint32(40, y.length * 2, true);
+  y.forEach((q, k) => v.setInt16(44 + k * 2, q / m * 29000, true)); return new Blob([v], {type: "audio/wav"});
+}
+function keep(slot, list) {
+  navigator.storage?.persist?.().catch(() => {});   // 브라우저가 기록을 마음대로 지우지 않게 부탁한다
+  kept = caches.open(BOX).then((c) => Promise.all(list.map((x, k) => x && c.put(`voice/${slot}-${k}`, new Response(wav(x)))))).catch((e) => console.error(e));
+}
+let urls = [];
+async function compare() {
+  const E = read("batchim-l"), T = read(TRAIN); if (E.length < 2) return ways();
+  player.pause(); stream?.getTracks().forEach((t) => t.stop());   // 마이크를 켜 두면 휴대폰에서 소리가 작게 나온다
+  const a = E[0], b = E.at(-1), x = hits(a), y = hits(b), d = y - x, N = CHECK.length, md = (t) => { const q = new Date(t); return `${q.getMonth() + 1}월 ${q.getDate()}일`; };
+  const [t, tv] = y === N ? ["네 낱말 모두 ㄹ로 들려요!", "Cả 4 từ đều nghe rõ ㄹ!"] : d > 1 ? ["받침 ㄹ이 좋아졌어요!", "Âm cuối ㄹ của bạn đã tốt hơn!"] : d === 1 ? ["조금 좋아졌어요", "Tốt hơn một chút"] : d === 0 ? ["아직 처음과 비슷해요", "Vẫn gần giống lần đầu"] : ["이번에는 조금 어려웠어요", "Lần này hơi khó một chút"];
+  $("cmpT").textContent = t; $("cmpS").innerHTML = vi(tv) + (Math.abs(d) === 1 ? `낱말이 네 개라서 1개 차이는 우연일 수도 있어요.${vi("Chỉ có 4 từ nên chênh 1 từ có thể là ngẫu nhiên.")}` : "");
+  $("cmpN").innerHTML = `<div>처음${vi("Lần đầu")}<b>${x}<small>/${N}</small></b>${md(a.at)}</div><svg class="to" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h17M13 5l7 7-7 7"/></svg><div class="new">지금${vi("Bây giờ")}<b>${y}<small>/${N}</small></b>${md(b.at)}</div>`;
+  await kept; urls.forEach((u) => URL.revokeObjectURL(u)); urls = [];
+  const got = {}; try { const c = await caches.open(BOX); for (const s of ["first", "now"]) for (let k = 0; k < N; k++) { const r = await c.match(`voice/${s}-${k}`); if (r) urls.push(got[s + k] = URL.createObjectURL(await r.blob())); } } catch {}
+  $("cmpH").innerHTML = urls.length ? "목소리를 비교해 들어 보세요" + vi("Nghe và so sánh giọng của bạn") : "낱말마다 비교해 보세요" + vi("So sánh từng từ");
+  const LAB = {l: ["ㄹ"], n: ["ㄴ"], none: ["받침 없음", "thiếu âm cuối"], unsure: ["애매해요", "chưa rõ"]}, tri = `<svg viewBox="0 0 12 14" fill="currentColor" aria-hidden="true"><path d="M1 1.6v10.8a1 1 0 0 0 1.5.9l8.6-5.4a1 1 0 0 0 0-1.7L2.5.8A1 1 0 0 0 1 1.6z"/></svg>`;
+  const cell = (e, s, k, who) => { const [l, v] = LAB[e.last[k]], u = got[s + k], c = e.last[k] === "l" ? "good" : "bad", in_ = `<span class="${v ? "" : "big1"}">${l}${v ? `<span lang="vi" style="font-size:13px;color:inherit">${v}</span>` : ""}</span>`; return u ? `<button class="${c}" data-u="${u}" aria-label="${CHECK[k].ko}, ${who} 내 목소리 듣기, ${TELL[e.last[k]].t}">${tri}${in_}</button>` : `<div class="none ${c}">${in_}</div>`; };
+  $("cmpP").innerHTML = `<div class="hd">본보기${vi("Mẫu")}</div><div class="hd">처음${vi("Lần đầu")}</div><div class="hd">지금${vi("Bây giờ")}</div>` + CHECK.map((w, k) => `<button class="w" data-u="media/${w.snd}.mp3" aria-label="${w.ko} 본보기 듣기">${tri}${w.ko}</button>${cell(a, "first", k, "처음")}${cell(b, "now", k, "지금")}`).join("");
+  $("cmpP").onclick = (e) => { const q = e.target.closest("button"), off = () => $("cmpP").querySelectorAll(".play").forEach((z) => z.classList.remove("play")); if (!q) return; off(); q.classList.add("play"); player.src = q.dataset.u; player.onended = () => { off(); player.onended = null; }; player.play().catch(off); };
+  // 날마다 맞힌 수: 듣기·말하기를 따로, 같은 눈금(0~8)으로. 숫자는 첫날과 마지막 날만
+  const run = (key, ko, v) => `<figure><figcaption>${ko}${vi(v)}</figcaption><div class="bars" role="img" aria-label="${ko}: ${T.map((r, k) => `${k + 1}일째 ${r[key]}개`).join(", ")}">${T.map((r, k) => `<i style="height:${r[key] / 8 * 100}%" title="${k + 1}일째 ${r[key]}개">${k === 0 || k === T.length - 1 ? `<b>${r[key]}</b>` : ""}</i>`).join("")}</div><div class="days"><span>1일째</span><span>${T.length}일째</span></div></figure>`;
+  $("cmpG").innerHTML = T.length > 1 ? `<h2 class="k" style="margin-top:12px">날마다 맞힌 수 (8개 중)${vi("Số câu đúng mỗi ngày (trên 8)")}</h2><div class="runs">${run("ear", "듣기", "Nghe")}${run("say", "말하기", "Nói")}</div>` : "";
+  const weak = CHECK.filter((_, k) => b.last[k] !== "l").map((w) => w.ko).join(", "), stuck = d <= 0 && y < N && T.length >= DAYS;
+  $("cmpA").innerHTML = y === N ? `이제 말할 때도 ㄹ을 지켜 보세요. 짧은 말 훈련을 이어 가면 좋아요.${vi("Hãy giữ âm ㄹ cả khi nói chuyện. Nên tiếp tục luyện các cụm từ ngắn.")}`
+    : stuck ? `7일을 해도 그대로라면, 코치가 혀 모양을 직접 봐 주는 게 빨라요. 더 연습할 낱말: ${weak}${vi(`Nếu sau 7 ngày vẫn vậy, để huấn luyện viên xem trực tiếp sẽ nhanh hơn. Từ cần luyện thêm: ${weak}`)}`
+    : `더 연습할 낱말: ${weak}${vi(`Từ cần luyện thêm: ${weak}`)}`;
+  $("cmpB").innerHTML = btn(stuck ? "sub" : "main", "c1", "앱 훈련 계속하기", "Tiếp tục luyện bằng ứng dụng") + btn(stuck ? "main" : "sub", "c2", "코치에게 배우기", "Học với huấn luyện viên") + sendBtn().replace('"send"', '"send2"') + (urls.length ? btn("sub", "c3", "저장된 내 목소리 지우기", "Xóa giọng nói đã lưu") : "");
+  if (stuck) $("cmpB").prepend($("c2"));
+  $("c1").onclick = plan; $("c2").onclick = coach; $("send2").onclick = send;
+  if ($("c3")) $("c3").onclick = async () => { if (confirm("이 기기에 저장된 내 목소리를 모두 지울까요? 다시 되돌릴 수 없어요.\nXóa tất cả giọng nói đã lưu trên máy này? Không thể khôi phục.")) { player.pause(); await caches.delete(BOX); compare(); } };
+  $("dots").innerHTML = ""; show("compare");
 }
 
 // ── 다시 온 사람은 하던 곳에서 이어 간다
