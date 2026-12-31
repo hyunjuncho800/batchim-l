@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>받침 ㄹ 발음 확인 | 발음픽</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="media/logo-parrot.png">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+@font-face { font-family: Paperlogy; src: url(media/Paperlogy-8ExtraBold.ttf); font-weight: 800; }
+:root { --night: #00301d; --green: #006c3c; --l: #a6f02e; --n: #ff9326; --ink: #0c2a1c; --pale: #e3f7be; }
+* { box-sizing: border-box; margin: 0; }
+html, body { height: 100%; }
+body { background: var(--night); color: #fff; font: 500 17px/1.5 "Pretendard Variable", Pretendard, system-ui, sans-serif; word-break: keep-all; }
+main { max-width: 520px; min-height: 100%; margin: 0 auto; padding: 18px 20px calc(28px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; }
+header { display: flex; justify-content: space-between; align-items: center; min-height: 40px; }
+header img { height: 24px; background: #fff; border-radius: 8px; padding: 4px 8px; box-sizing: content-box; }
+section { display: none; flex: 1; flex-direction: column; }
+section.on { display: flex; }
+[lang=vi] { display: block; color: var(--pale); font-weight: 500; }
+h1, h2, .word { font-family: Paperlogy, sans-serif; font-weight: 800; line-height: 1.25; letter-spacing: -.01em; }
+h1 { font-size: 34px; } h2 { font-size: 26px; }
+button, .btn { font: inherit; font-weight: 700; border: 0; border-radius: 18px; padding: 14px 20px; min-height: 56px; cursor: pointer; text-align: center; text-decoration: none; display: block; width: 100%; line-height: 1.3; }
+button:focus-visible, a:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+.main { background: var(--l); color: var(--ink); } .main [lang=vi] { color: #24502f; }
+.sub { background: rgba(255,255,255,.12); color: #fff; }
+.main [lang=vi], .sub [lang=vi] { font-size: 15px; }
+.stack { display: grid; gap: 12px; }
+.push { margin-top: auto; padding-top: 24px; }
+#intro .photo { margin: 14px -20px 22px; height: 240px; background: url(media/linh.jpg) 68% 25% / cover; }
+#intro p { margin-top: 12px; }
+.note { font-size: 15px; color: #cfe5d6; } .note [lang=vi] { color: inherit; }
+.dots { display: flex; gap: 7px; } .dots i { width: 26px; height: 7px; border-radius: 4px; background: rgba(255,255,255,.2); } .dots i.now { background: #fff; } .dots i.l { background: var(--l); } .dots i.x { background: var(--n); }
+.word { font-size: clamp(76px, 25vw, 124px); text-align: center; margin-top: 22px; line-height: 1.1; }
+.word b { position: relative; font-weight: inherit; display: inline-block; } .word b::after { content: attr(data-ch); position: absolute; inset: 0; color: var(--l); clip-path: inset(var(--cut) -5% -10% -5%); }
+.mean { text-align: center; } .mean [lang=vi] { display: inline; }
+.hear { width: auto; margin: 14px auto 0; min-height: 48px; padding: 10px 22px; }
+.mic { width: 132px; height: 132px; border-radius: 50%; margin: 26px auto 12px; background: var(--l); color: var(--ink); display: grid; place-items: center; box-shadow: 0 0 0 calc(var(--lv, 0) * 34px) rgba(166,240,46,.28); }
+.mic svg { width: 54px; } .mic.rec { background: var(--n); box-shadow: 0 0 0 calc(var(--lv, 0) * 34px) rgba(255,147,38,.35); }
+.mic:disabled { opacity: .5; }
+#say { text-align: center; min-height: 54px; }
+#result { display: none; margin-top: 18px; } #result.on { display: block; }
+.card { background: #fff; color: var(--ink); border-radius: 24px; overflow: hidden; } .card [lang=vi] { color: #3d6650; }
+.card video { width: 100%; display: block; aspect-ratio: 4/3; object-fit: cover; background: #143a26; } .card h2 { padding: 16px 20px 14px; } .card .in { padding: 4px 20px 20px; }
+.scale { position: relative; height: 14px; border-radius: 8px; background: linear-gradient(90deg, var(--n), #ffe3c4 45%, #e9f9c9 55%, #7ed000); margin: 18px 0 8px; }
+.scale i { position: absolute; top: -7px; width: 28px; height: 28px; margin-left: -14px; border-radius: 50%; background: #fff; border: 7px solid var(--ink); transition: left .5s cubic-bezier(.2,.9,.3,1.2); }
+.ends { display: flex; justify-content: space-between; font-size: 15px; font-weight: 700; margin-bottom: 14px; } .ends [lang=vi] { font-size: 14px; font-weight: 500; } .ends span:last-child { text-align: right; }
+.list { list-style: none; padding: 0; margin: 18px 0; display: grid; gap: 8px; } .list li { display: flex; align-items: center; justify-content: space-between; gap: 12px; background: rgba(255,255,255,.09); border-radius: 16px; padding: 12px 18px; }
+.list .w { font: 800 26px Paperlogy, sans-serif; } .list .r { text-align: right; font-weight: 700; } .list .r [lang=vi] { font-size: 14px; } .l-t { color: var(--l); } .n-t { color: #ffb469; }
+@media (prefers-reduced-motion: reduce) { .scale i { transition: none; } .mic { box-shadow: none; } }
+</style>
+</head>
+<body>
+<main>
+  <header><img src="media/logo-word.png" alt="발음픽"><div class="dots" id="dots" aria-hidden="true"></div></header>
+
+  <section id="intro" class="on">
+    <div class="photo" role="img" aria-label="기차 안에서 서울행 표를 든 린"></div>
+    <h1>내 받침 ㄹ, 한국 사람에게 통할까요?</h1>
+    <p>낱말 네 개를 따라 말하면, 끝소리가 ㄹ로 들리는지 바로 알려 드려요.<span lang="vi">Nói theo 4 từ. Bạn sẽ biết ngay âm cuối có nghe thành ㄹ không.</span></p>
+    <div class="push stack">
+      <button class="main" id="start">시작하기<span lang="vi">Bắt đầu</span></button>
+      <p class="note">조용한 곳에서 해 주세요. 목소리는 이 기기 안에서만 확인하고, 어디에도 보내거나 저장하지 않아요.<span lang="vi">Hãy làm ở nơi yên tĩnh. Giọng nói chỉ được xử lý trên máy này, không gửi đi và không lưu lại.</span></p>
+    </div>
+  </section>
+
+  <section id="test">
+    <div class="word" id="word"></div>
+    <p class="mean"><span id="mean" lang="vi"></span></p>
+    <button class="sub hear" id="hear">먼저 듣기<span lang="vi">Nghe trước</span></button>
+    <button class="mic" id="mic" aria-label="녹음하기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="2.5" width="6" height="11.5" rx="3" fill="currentColor"/><path d="M5 11.5a7 7 0 0 0 14 0M12 18.5V22"/></svg></button>
+    <p id="say" aria-live="polite"></p>
+    <div id="result" aria-live="polite"></div>
+  </section>
+
+  <section id="end">
+    <h1 id="endT" style="margin-top:20px"></h1>
+    <p id="endS" style="margin-top:10px"></p>
+    <ul class="list" id="list"></ul>
+    <div class="push stack" id="next"></div>
+    <p class="note" style="margin-top:16px;font-size:13px">판정 AI: OpenAI Whisper tiny(MIT)를 Zeroth-Korean 음성(CC BY 4.0)으로 학습</p>
+  </section>
+</main>
+<script src="judge.js"></script>
+<script>
+const $ = (id) => document.getElementById(id), vi = (s) => `<span lang="vi">${s}</span>`;
+// cut: 그 글자에서 받침 ㄹ이 시작되는 높이
+const WORDS = [
+  {ko: "선물", vi: "món quà", snd: "seonmul", cut: "55%"}, {ko: "겨울", vi: "mùa đông", snd: "gyeoul", cut: "55%"},
+  {ko: "서울", vi: "Seoul", snd: "seoul", cut: "55%"}, {ko: "지하철", vi: "tàu điện ngầm", snd: "jihacheol", cut: "52%"},
+];
+const TELL = {
+  l: {t: "ㄹ로 들려요!", tv: "Nghe rõ ㄹ!", b: "혀끝은 붙어 있고, 소리가 혀 옆으로 나왔어요.", bv: "Đầu lưỡi giữ nguyên, âm thoát ra hai bên lưỡi.", v: "l"},
+  n: {t: "ㄴ처럼 들려요", tv: "Nghe giống ㄴ", b: "소리가 코로 나갔어요. 혀끝은 그대로 두고, 코를 살짝 잡고 길게 말해 보세요. 소리가 막히면 아직 ㄴ이에요.", bv: "Âm thoát ra mũi. Giữ đầu lưỡi, bịt nhẹ mũi rồi nói kéo dài. Nếu âm bị tắc thì vẫn là ㄴ.", v: "n"},
+  none: {t: "받침이 안 들려요", tv: "Không nghe thấy âm cuối", b: "끝에서 혀끝을 윗잇몸에 붙이고, 떼지 말고 잠깐 기다리세요. 양옆은 열어 두세요.", bv: "Ở cuối, chạm đầu lưỡi vào lợi trên và giữ một chút. Để hở hai bên.", v: "front"},
+  unsure: {t: "아직 잘 모르겠어요", tv: "Chưa nghe rõ", b: "ㄹ인지 아닌지 애매하게 들렸어요. 끝소리를 조금 더 길게 말해 보세요.", bv: "Âm cuối chưa rõ. Hãy kéo dài âm cuối thêm một chút."},
+  quiet: {t: "소리가 작아요", tv: "Âm quá nhỏ", b: "휴대폰을 조금 더 가까이 두고 다시 말해 주세요.", bv: "Hãy để điện thoại gần hơn và nói lại."},
+};
+let model, ctx, stream, i = 0, busy = false, stop = null, tries = [];
+const player = new Audio();
+const ready = fetch("model.bin").then((r) => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then((b) => (model = BatchimL.load(b)));
+
+const show = (id) => { document.querySelectorAll("section").forEach((s) => s.classList.toggle("on", s.id === id)); scrollTo(0, 0); };
+const last = (k) => tries[k]?.at(-1);
+const dots = () => $("dots").innerHTML = WORDS.map((_, k) => `<i class="${k === i ? "now" : last(k) ? (last(k) === "l" ? "l" : "x") : ""}"></i>`).join("");
+const say = (ko, v) => $("say").innerHTML = ko + vi(v);
+
+function word() {
+  const w = WORDS[i], c = w.ko.at(-1);
+  $("word").innerHTML = `${w.ko.slice(0, -1)}<b data-ch="${c}" style="--cut:${w.cut}">${c}</b>`;
+  $("mean").textContent = w.vi; $("result").className = ""; $("result").innerHTML = "";
+  say("버튼을 누르고 말해 주세요", "Nhấn nút rồi nói"); $("mic").disabled = false; dots(); show("test");
+}
+async function record() {
+  const node = ctx.createMediaStreamSource(stream), an = ctx.createAnalyser(), rec = new MediaRecorder(stream), chunks = [], buf = new Float32Array(1024);
+  an.fftSize = 1024; node.connect(an); rec.ondataavailable = (e) => chunks.push(e.data);
+  const done = new Promise((r) => (rec.onstop = r)); rec.start();
+  const t0 = performance.now(); let heard = 0, quiet = t0, top = 0.02;
+  await new Promise((end) => {
+    stop = end;
+    const id = setInterval(() => {
+      an.getFloatTimeDomainData(buf); const lv = Math.sqrt(buf.reduce((s, v) => s + v * v, 0) / buf.length), t = performance.now();
+      top = Math.max(top, lv); $("mic").style.setProperty("--lv", Math.min(1, lv * 6).toFixed(2));
+      if (lv > Math.max(0.015, top * 0.12)) { heard += 40; quiet = t; }
+      if ((heard > 160 && t - quiet > 700) || t - t0 > 5000) { clearInterval(id); end(); }   // 말이 끝나고 0.7초 조용하면 저절로 멈춘다
+    }, 40);
+    const e0 = end; stop = () => { clearInterval(id); e0(); };
+  });
+  stop = null; rec.stop(); await done; node.disconnect(); $("mic").style.setProperty("--lv", 0);
+  const raw = await ctx.decodeAudioData(await new Blob(chunks, {type: rec.mimeType}).arrayBuffer());
+  const off = new OfflineAudioContext(1, Math.max(1, Math.ceil(raw.duration * 16000)), 16000), src = off.createBufferSource();
+  src.buffer = raw; src.connect(off.destination); src.start();
+  return (await off.startRendering()).getChannelData(0);
+}
+function result(r) {
+  const T = TELL[r.kind], real = r.p && r.kind !== "unsure";
+  if (real || (r.p && !tries[i])) (tries[i] ??= []).push(r.kind);
+  const nose = r.p ? 100 * r.p[0] / (r.p[0] + r.p[1]) : 0;
+  $("result").innerHTML = `<div class="card"><h2>${T.t}${vi(T.tv)}</h2>${T.v ? `<video src="media/${T.v}.mp4" autoplay muted loop playsinline></video>` : ""}<div class="in">
+    ${r.kind === "l" || r.kind === "n" ? `<div class="scale"><i style="left:50%"></i></div><div class="ends"><span>코로 ㄴ${vi("ra mũi")}</span><span>혀 옆으로 ㄹ${vi("hai bên lưỡi")}</span></div>` : ""}
+    <p>${T.b}${vi(T.bv)}</p></div></div><div class="stack" style="margin-top:14px">${r.p ? `<button class="${r.kind === "unsure" ? "sub" : "main"}" id="go">${i < WORDS.length - 1 ? "다음 낱말" + vi("Từ tiếp theo") : "결과 보기" + vi("Xem kết quả")}</button>` : ""}</div>`;
+  $("result").className = "on"; say(r.kind === "l" ? "한 번 더 해도 좋아요" : "버튼을 누르고 다시 말해 보세요", r.kind === "l" ? "Bạn có thể nói lại" : "Nhấn nút và nói lại");
+  const mark = document.querySelector(".scale i"); if (mark) requestAnimationFrame(() => requestAnimationFrame(() => (mark.style.left = Math.min(95, Math.max(5, nose)) + "%")));
+  if ($("go")) $("go").onclick = () => { if (++i < WORDS.length) word(); else finish(); };
+  dots(); $("result").scrollIntoView({behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "nearest"});
+}
+function finish() {
+  const L = WORDS.map((_, k) => last(k)), ok = L.filter((k) => k === "l").length, count = (k) => L.filter((v) => v === k).length, main = ["n", "none", "unsure"].reduce((a, b) => (count(b) > count(a) ? b : a));
+  $("endT").innerHTML = `${WORDS.length}개 중 ${ok}개가 ㄹ로 들렸어요`;
+  $("endS").innerHTML = vi(`${ok} trên ${WORDS.length} từ nghe rõ ㄹ`) + (ok === WORDS.length ? "" : `<br>${TELL[main].b}${vi(TELL[main].bv)}`);
+  $("list").innerHTML = WORDS.map((w, k) => `<li><span class="w">${w.ko}</span><span class="r ${L[k] === "l" ? "l-t" : "n-t"}">${TELL[L[k]].t}${vi(TELL[L[k]].tv)}</span></li>`).join("");
+  // 5단계(처음과 지금 비교)에서 쓸 기록: 날짜와 낱말별 첫 번째·마지막 판정만 이 기기에 남긴다
+  try { const h = JSON.parse(localStorage.getItem("batchim-l") || "[]"); h.push({at: new Date().toISOString(), first: tries.map((t) => t[0]), last: L}); localStorage.setItem("batchim-l", JSON.stringify(h)); } catch {}
+  $("next").innerHTML = `<button class="main" id="again">처음부터 다시 하기${vi("Làm lại từ đầu")}</button><a class="btn sub" href="https://bareumpick.kr/#apply">코치에게 배우기${vi("Học với huấn luyện viên")}</a>`;
+  $("again").onclick = () => { i = 0; tries = []; word(); };
+  i = -1; dots(); show("end");
+}
+$("start").onclick = async () => {
+  $("start").disabled = true;
+  try {
+    await ready; ctx ??= new (window.AudioContext || webkitAudioContext)(); await ctx.resume();
+    // 소리를 바꾸는 잡음 제거·자동 음량은 끈다. 끝소리가 지워질 수 있다
+    stream = await navigator.mediaDevices.getUserMedia({audio: {echoCancellation: false, noiseSuppression: false, autoGainControl: false}});
+    i = 0; tries = []; word();
+  } catch (e) {
+    alert(model ? "마이크를 쓸 수 있게 허용해 주세요.\nHãy cho phép dùng micro." : "화면을 새로 고쳐 주세요.\nHãy tải lại trang.");
+  }
+  $("start").disabled = false;
+};
+$("hear").onclick = () => { if (busy) return; player.src = `media/${WORDS[i].snd}.mp3`; player.play(); };
+$("mic").onclick = async () => {
+  if (busy) { stop?.(); return; }
+  busy = true; player.pause(); $("result").className = ""; $("mic").classList.add("rec"); say("지금 말하세요", "Hãy nói bây giờ");
+  try { const x = await record(); $("mic").classList.remove("rec"); result(BatchimL.judge(x, model)); }
+  catch (e) { console.error(e); say("녹음이 안 됐어요. 다시 눌러 주세요", "Không ghi âm được. Hãy nhấn lại"); }
+  $("mic").classList.remove("rec"); busy = false;
+};
+</script>
+</body>
+</html>
