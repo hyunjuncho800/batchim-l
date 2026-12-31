@@ -16,7 +16,7 @@ const hits = (e) => e.last.filter((k) => k === "l").length;
 const mix = (a) => { a = [...a]; for (let k = a.length - 1; k > 0; k--) { const j = Math.floor(Math.random() * (k + 1)); [a[k], a[j]] = [a[j], a[k]]; } return a; };
 const turn = (list, from, n) => Array.from({length: n}, (_, k) => list[(from + k) % list.length]).map(([id, ko, v, cut]) => ({ko, vi: v, snd: "say/" + id, cut: cut + "%"}));
 const btn = (cls, id, ko, v) => `<button class="${cls}" id="${id}">${ko}${vi(v)}</button>`;
-const ears = fetch("media/ear/list.json").then((r) => r.json());
+const ears = fetch("media/ear/list.json?v=6").then((r) => r.json());
 let score = {}, leave = null;   // leave: 화면을 떠날 때 멈출 일
 
 // ── 방법 고르기: 네 낱말 가운데 절반 이상 ㄹ이면 앱, 아니면 코치를 추천한다
